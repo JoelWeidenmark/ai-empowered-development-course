@@ -7,7 +7,13 @@ let nextId = 1;
 // Current filter (Feature 2)
 let currentFilter = 'all';
 
+// Theme constants (Feature 1: Dark Mode)
+const THEME_STORAGE_KEY = 'theme-preference';
+const LIGHT_THEME = 'light';
+const DARK_THEME = 'dark';
+
 document.addEventListener('DOMContentLoaded', () => {
+    initTheme();
     init();
     initVibeKanban();
 });
@@ -27,6 +33,12 @@ function init() {
     filterButtons.forEach(btn => {
         btn.addEventListener('click', () => setFilter(btn.dataset.filter));
     });
+
+    // Wire up theme toggle button (Feature 1: Dark Mode)
+    const themeToggle = document.getElementById('themeToggle');
+    if (themeToggle) {
+        themeToggle.addEventListener('click', toggleTheme);
+    }
 
     renderTodos();
 }
@@ -122,4 +134,38 @@ function escapeHtml(text) {
     const div = document.createElement('div');
     div.textContent = text;
     return div.innerHTML;
+}
+
+// Feature 1: Dark Mode Toggle
+// Initialize theme from localStorage
+function initTheme() {
+    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || LIGHT_THEME;
+    applyTheme(savedTheme);
+}
+
+// Apply theme by setting data-theme attribute
+function applyTheme(theme) {
+    if (theme === DARK_THEME) {
+        document.documentElement.setAttribute('data-theme', DARK_THEME);
+        updateThemeToggleEmoji(DARK_THEME);
+    } else {
+        document.documentElement.removeAttribute('data-theme');
+        updateThemeToggleEmoji(LIGHT_THEME);
+    }
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+}
+
+// Toggle between light and dark themes
+function toggleTheme() {
+    const currentTheme = document.documentElement.getAttribute('data-theme') || LIGHT_THEME;
+    const newTheme = currentTheme === DARK_THEME ? LIGHT_THEME : DARK_THEME;
+    applyTheme(newTheme);
+}
+
+// Update theme toggle button emoji
+function updateThemeToggleEmoji(theme) {
+    const themeToggle = document.getElementById('themeToggle');
+    if (themeToggle) {
+        themeToggle.textContent = theme === DARK_THEME ? '☀️' : '🌙';
+    }
 }
