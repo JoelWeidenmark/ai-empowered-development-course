@@ -8,7 +8,7 @@
 </head>
 <body>
     <header>
-        <h1>My App</h1>
+        <h1>🚀 Epic Todo Master 3000 🚀</h1>
     </header>
 
     <main>
@@ -24,6 +24,14 @@
                 <button class="filter-btn" data-filter="active">Active</button>
                 <button class="filter-btn" data-filter="completed">Completed</button>
             </div>
+
+            <div class="data-section">
+                <button id="exportBtn" class="data-btn">Export as JSON</button>
+                <input type="file" id="importInput" accept=".json" hidden>
+                <button id="importBtn" class="data-btn">Import from JSON</button>
+            </div>
+
+            <div id="feedbackMessage" class="feedback"></div>
 
             <ul class="todoList" id="todoList"></ul>
         </div>
