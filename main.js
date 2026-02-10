@@ -7,6 +7,9 @@ let nextId = 1;
 // Current filter (Feature 2)
 let currentFilter = 'all';
 
+// Search state (Feature 2: Search/Filter by Text)
+let currentSearchText = '';
+
 document.addEventListener('DOMContentLoaded', () => {
     init();
     initVibeKanban();
@@ -27,6 +30,14 @@ function init() {
     filterButtons.forEach(btn => {
         btn.addEventListener('click', () => setFilter(btn.dataset.filter));
     });
+
+    // Wire up search input (Feature 2: Search/Filter by Text)
+    const searchInput = document.getElementById('searchInput');
+    if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+            handleSearch(e.target.value);
+        });
+    }
 
     renderTodos();
 }
@@ -91,14 +102,24 @@ function renderTodos() {
     });
 }
 
-// Feature 2: Filter todos based on current filter
+// Feature 2: Filter todos based on current filter and search text
 function getFilteredTodos() {
+    let filtered = todos;
+
+    // Apply status filter
     if (currentFilter === 'active') {
-        return todos.filter(t => !t.completed);
+        filtered = filtered.filter(t => !t.completed);
     } else if (currentFilter === 'completed') {
-        return todos.filter(t => t.completed);
+        filtered = filtered.filter(t => t.completed);
     }
-    return todos; // 'all'
+
+    // Apply search filter (case-insensitive substring match)
+    if (currentSearchText.trim() !== '') {
+        const searchLower = currentSearchText.toLowerCase();
+        filtered = filtered.filter(t => t.text.toLowerCase().includes(searchLower));
+    }
+
+    return filtered;
 }
 
 // Feature 2: Set filter and update UI
@@ -115,6 +136,28 @@ function setFilter(filter) {
     });
 
     renderTodos();
+}
+
+// Feature 2: Handle search input
+function handleSearch(text) {
+    currentSearchText = text;
+    updateResultCount();
+    renderTodos();
+}
+
+// Feature 2: Update result count display
+function updateResultCount() {
+    const resultCount = document.getElementById('resultCount');
+    if (!resultCount) return;
+
+    const filteredTodos = getFilteredTodos();
+    const count = filteredTodos.length;
+
+    if (currentSearchText.trim() !== '') {
+        resultCount.textContent = `${count} result${count !== 1 ? 's' : ''}`;
+    } else {
+        resultCount.textContent = '';
+    }
 }
 
 // Utility function to escape HTML
